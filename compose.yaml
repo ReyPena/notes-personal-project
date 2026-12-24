@@ -1,0 +1,11 @@
+# MongoDB for "npm start". Only this computer can reach it.
+services:
+  mongodb:
+    image: mongo:8
+    ports:
+      - "127.0.0.1:27017:27017"
+    volumes:
+      - notes-data:/data/db
+
+volumes:
+  notes-data:
