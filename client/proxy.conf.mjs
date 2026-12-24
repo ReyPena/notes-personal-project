@@ -1,4 +1,4 @@
-// In development the API runs on its own port. Set PORT if it is not 8080.
+// In development the API runs on its own port. Set API_PORT to change it from 8080.
 export default {
-  '/api': { target: `http://localhost:${process.env.PORT ?? 8080}` },
+  '/api': { target: `http://localhost:${process.env.API_PORT ?? 8080}` },
 };

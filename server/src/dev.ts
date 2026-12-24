@@ -7,6 +7,8 @@ console.log('Starting a temporary MongoDB. The first run downloads it, which can
 const database = await MongoMemoryServer.create();
 
 process.env.MONGODB_URI = database.getUri('notes');
+// PORT belongs to the Angular development server, which reads it too.
+process.env.PORT = process.env.API_PORT ?? '8080';
 process.env.JWT_SECRET ??= randomBytes(32).toString('hex');
 process.env.INSECURE_COOKIES ??= 'true';
 
