@@ -1,0 +1,96 @@
+<div class="page">
+  @if (existing.error(); as error) {
+    <p class="alert" role="alert">{{ errorMessage(error) }}</p>
+    <a routerLink="/books">All notebooks</a>
+  } @else if (ready()) {
+    <form (submit)="$event.preventDefault(); save()">
+      <div class="bar">
+        <app-theme-picker />
+        <div class="bar-actions">
+          @if (existing.hasValue()) {
+            <button type="button" class="text-button danger" (click)="delete(existing.value())">
+              Delete note
+            </button>
+          }
+          <a class="button quiet" [routerLink]="cancelLink()">Cancel</a>
+          <button type="submit" class="button" [disabled]="saving()">Save note</button>
+        </div>
+      </div>
+
+      @if (problem()) {
+        <p class="alert" role="alert">{{ problem() }}</p>
+      }
+
+      <div class="sheet">
+        <div class="sheet-row">
+          <label for="note-name">Name</label>
+          <div>
+            <input
+              id="note-name"
+              class="name"
+              maxlength="120"
+              placeholder="What is this note about?"
+              [value]="name()"
+              (input)="name.set(nameInput.value)"
+              #nameInput
+            />
+          </div>
+        </div>
+        <div class="sheet-row">
+          <label for="note-tags">Tags</label>
+          <div>
+            <input
+              id="note-tags"
+              placeholder="css, layout"
+              aria-describedby="tags-help"
+              [value]="tags()"
+              (input)="tags.set(tagsInput.value)"
+              #tagsInput
+            />
+            <small id="tags-help">Separate tags with commas.</small>
+          </div>
+        </div>
+
+        @for (block of blocks(); track block.key) {
+          <section class="sheet-row block" [attr.aria-label]="names[block.language]">
+            <div class="block-head">
+              <strong>{{ names[block.language] }}</strong>
+              <button
+                type="button"
+                class="text-button danger"
+                [attr.aria-label]="'Remove ' + names[block.language]"
+                (click)="removeBlock(block)"
+              >
+                Remove
+              </button>
+            </div>
+            <div>
+              @if (block.language === 'text') {
+                <app-rich-text [value]="block.text" (valueChange)="setText(block.key, $event)" />
+              } @else {
+                <app-code-editor
+                  [value]="block.text"
+                  [language]="block.language"
+                  (valueChange)="setText(block.key, $event)"
+                />
+              }
+            </div>
+          </section>
+        }
+
+        <div class="sheet-row add" role="group" aria-label="Add to the note">
+          <strong>Add</strong>
+          <div>
+            @for (language of languages; track language) {
+              <button type="button" class="button quiet" (click)="addBlock(language)">
+                {{ names[language] }}
+              </button>
+            }
+          </div>
+        </div>
+      </div>
+    </form>
+  } @else {
+    <p role="status">Loading the note</p>
+  }
+</div>

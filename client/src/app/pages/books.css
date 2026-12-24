@@ -1,0 +1,98 @@
+.shelf {
+  --cover: 15rem;
+  --board: 0.625rem;
+  --row: 20.5rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 11.5rem));
+  grid-auto-rows: var(--row);
+  gap: 0 1.5rem;
+  min-height: var(--row);
+  margin: 0;
+  padding: 0 1.25rem;
+  list-style: none;
+  /* One board under every row of notebooks. */
+  background: repeating-linear-gradient(
+    transparent 0 calc(var(--cover) + 1rem),
+    var(--ink) calc(var(--cover) + 1rem) calc(var(--cover) + 1rem + var(--board)),
+    transparent calc(var(--cover) + 1rem + var(--board)) var(--row)
+  );
+}
+li {
+  padding-top: 1rem;
+}
+
+.cover {
+  --color: var(--teal);
+  --on-color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: var(--cover);
+  padding: 1.25rem 0.75rem 0.75rem 1.75rem;
+  border-radius: 2px 10px 10px 2px;
+  /* The cloth tape that holds the spine together. */
+  background: linear-gradient(90deg, var(--ink) 1rem, var(--color) 1rem);
+  color: var(--on-color);
+  text-decoration: none;
+  transition: transform 0.18s ease-out;
+}
+.cover:hover,
+.cover:focus-visible {
+  transform: translateY(-0.75rem);
+}
+.blue {
+  --color: var(--blue);
+  --on-color: #fff;
+}
+.coral {
+  --color: var(--beak);
+}
+.mustard {
+  --color: #f3bd45;
+}
+.plum {
+  --color: #6c4a7e;
+  --on-color: #fff;
+}
+
+.label {
+  display: block;
+  padding: 0.625rem 0.75rem;
+  border-radius: 3px;
+  background: #fff;
+  color: var(--ink);
+}
+.label strong,
+.description {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
+}
+.label strong {
+  font: 700 1.25rem/1.15 var(--display);
+  -webkit-line-clamp: 3;
+}
+.description {
+  margin-top: 0.375rem;
+  font-size: 0.875rem;
+  line-height: 1.35;
+  -webkit-line-clamp: 3;
+}
+.count {
+  font-weight: 600;
+}
+
+.below {
+  display: flex;
+  gap: 1rem;
+  padding-top: calc(var(--board) + 0.25rem);
+}
+
+@media (max-width: 40rem) {
+  .shelf {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 0.875rem;
+    padding: 0 0.625rem;
+  }
+}

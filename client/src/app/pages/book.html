@@ -1,0 +1,71 @@
+<div class="page">
+  <a routerLink="/books">All notebooks</a>
+
+  @if (book.error() ?? notes.error(); as error) {
+    <p class="alert" role="alert">{{ errorMessage(error) }}</p>
+  } @else if (book.hasValue() && notes.hasValue()) {
+    <div class="page-head">
+      <div>
+        <h1>{{ book.value().name }}</h1>
+        @if (book.value().description) {
+          <p>{{ book.value().description }}</p>
+        }
+        @if (book.value().topic) {
+          <p>Topic: {{ book.value().topic }}</p>
+        }
+        <button type="button" class="text-button" (click)="form.open(book.value())">
+          Edit notebook
+        </button>
+      </div>
+      <a class="button" [routerLink]="['/books', id(), 'new-note']">New note</a>
+    </div>
+
+    @if (problem()) {
+      <p class="alert" role="alert">{{ problem() }}</p>
+    }
+
+    <div class="sheet">
+      @for (note of notes.value(); track note.id) {
+        <article class="sheet-row">
+          <time class="date" [attr.datetime]="note.updatedAt">{{ note.updatedAt | date: 'MMM d, y' }}</time>
+          <div class="entry">
+            <h2>
+              <a [routerLink]="['/notes', note.id]">{{ note.name }}</a>
+            </h2>
+            <div class="entry-actions">
+              <a
+                [routerLink]="['/notes', note.id, 'edit']"
+                [attr.aria-label]="'Edit ' + note.name"
+                >Edit</a
+              >
+              <button
+                type="button"
+                class="text-button danger"
+                [attr.aria-label]="'Delete ' + note.name"
+                (click)="delete(note)"
+              >
+                Delete
+              </button>
+            </div>
+            @if (note.tags.length) {
+              <ul class="tags" aria-label="Tags">
+                @for (tag of note.tags; track tag) {
+                  <li>{{ tag }}</li>
+                }
+              </ul>
+            }
+          </div>
+        </article>
+      } @empty {
+        <div class="sheet-row">
+          <span></span>
+          <p class="empty">This notebook has no notes yet. Write the first one.</p>
+        </div>
+      }
+    </div>
+  } @else {
+    <p role="status">Loading the notebook</p>
+  }
+</div>
+
+<app-book-form #form (saved)="book.reload()" />

@@ -1,0 +1,60 @@
+<div class="page">
+  <div class="page-head">
+    <h1>Your notebooks</h1>
+    <button type="button" class="button" (click)="form.open()">New notebook</button>
+  </div>
+
+  @if (problem()) {
+    <p class="alert" role="alert">{{ problem() }}</p>
+  }
+
+  @if (books.error(); as error) {
+    <p class="alert" role="alert">
+      {{ errorMessage(error) }}
+      <button type="button" class="text-button" (click)="books.reload()">Try again</button>
+    </p>
+  } @else if (books.hasValue()) {
+    @if (books.value().length === 0) {
+      <p>The shelf is empty. Create a notebook to start writing notes.</p>
+    }
+    <ul class="shelf">
+      @for (book of books.value(); track book.id) {
+        <li>
+          <a class="cover" [class]="coverFor(book)" [routerLink]="['/books', book.id]">
+            <span class="label">
+              <strong>{{ book.name }}</strong>
+              @if (book.description) {
+                <span class="description">{{ book.description }}</span>
+              }
+            </span>
+            <span class="count">
+              {{ book.noteCount }} {{ book.noteCount === 1 ? 'note' : 'notes' }}
+            </span>
+          </a>
+          <div class="below">
+            <button
+              type="button"
+              class="text-button"
+              [attr.aria-label]="'Edit ' + book.name"
+              (click)="form.open(book)"
+            >
+              Edit
+            </button>
+            <button
+              type="button"
+              class="text-button danger"
+              [attr.aria-label]="'Delete ' + book.name"
+              (click)="delete(book)"
+            >
+              Delete
+            </button>
+          </div>
+        </li>
+      }
+    </ul>
+  } @else {
+    <p role="status">Loading your notebooks</p>
+  }
+</div>
+
+<app-book-form #form (saved)="books.reload()" />

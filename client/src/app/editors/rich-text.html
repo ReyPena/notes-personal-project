@@ -1,0 +1,238 @@
+@if (!readonly() && state(); as format) {
+  <div
+    class="toolbar"
+    role="group"
+    aria-label="Text formatting"
+    (mousedown)="keepSelection($event)"
+  >
+    <div>
+      <button
+        type="button"
+        title="Undo"
+        aria-label="Undo"
+        [disabled]="!format.canUndo"
+        (click)="run((chain) => chain.undo())"
+      >
+        <svg lucideUndo2></svg>
+      </button>
+      <button
+        type="button"
+        title="Redo"
+        aria-label="Redo"
+        [disabled]="!format.canRedo"
+        (click)="run((chain) => chain.redo())"
+      >
+        <svg lucideRedo2></svg>
+      </button>
+    </div>
+    <div>
+      <select aria-label="Paragraph style" [value]="format.block" (change)="setBlock(block.value)" #block>
+        <option value="paragraph">Paragraph</option>
+        <option value="1">Heading 1</option>
+        <option value="2">Heading 2</option>
+        <option value="3">Heading 3</option>
+        <option value="quote">Quote</option>
+        <option value="code">Plain code</option>
+      </select>
+    </div>
+    <div>
+      <button
+        type="button"
+        title="Bold"
+        aria-label="Bold"
+        [class.on]="format.bold"
+        [attr.aria-pressed]="format.bold"
+        (click)="run((chain) => chain.toggleBold())"
+      >
+        <svg lucideBold></svg>
+      </button>
+      <button
+        type="button"
+        title="Italic"
+        aria-label="Italic"
+        [class.on]="format.italic"
+        [attr.aria-pressed]="format.italic"
+        (click)="run((chain) => chain.toggleItalic())"
+      >
+        <svg lucideItalic></svg>
+      </button>
+      <button
+        type="button"
+        title="Underline"
+        aria-label="Underline"
+        [class.on]="format.underline"
+        [attr.aria-pressed]="format.underline"
+        (click)="run((chain) => chain.toggleUnderline())"
+      >
+        <svg lucideUnderline></svg>
+      </button>
+      <button
+        type="button"
+        title="Strikethrough"
+        aria-label="Strikethrough"
+        [class.on]="format.strike"
+        [attr.aria-pressed]="format.strike"
+        (click)="run((chain) => chain.toggleStrike())"
+      >
+        <svg lucideStrikethrough></svg>
+      </button>
+      <button
+        type="button"
+        title="Superscript"
+        aria-label="Superscript"
+        [class.on]="format.superscript"
+        [attr.aria-pressed]="format.superscript"
+        (click)="run((chain) => chain.toggleSuperscript())"
+      >
+        <svg lucideSuperscript></svg>
+      </button>
+      <button
+        type="button"
+        title="Subscript"
+        aria-label="Subscript"
+        [class.on]="format.subscript"
+        [attr.aria-pressed]="format.subscript"
+        (click)="run((chain) => chain.toggleSubscript())"
+      >
+        <svg lucideSubscript></svg>
+      </button>
+      <button
+        type="button"
+        title="Clear formatting"
+        aria-label="Clear formatting"
+        (click)="run((chain) => chain.unsetAllMarks().clearNodes())"
+      >
+        <svg lucideRemoveFormatting></svg>
+      </button>
+    </div>
+    <div>
+      <select aria-label="Font" [value]="format.font" (change)="setFont(font.value)" #font>
+        @for (option of fonts; track option.name) {
+          <option [value]="option.value">{{ option.name }}</option>
+        }
+      </select>
+      <select aria-label="Text size" [value]="format.size" (change)="setSize(size.value)" #size>
+        <option value="">Size</option>
+        @for (option of sizes; track option) {
+          <option [value]="option">{{ option }}</option>
+        }
+      </select>
+      <label class="color" title="Text color">
+        <span [style.border-color]="format.color">A</span>
+        <input
+          type="color"
+          aria-label="Text color"
+          [value]="format.color"
+          (change)="run((chain) => chain.setColor(color.value))"
+          #color
+        />
+      </label>
+      <label class="color" title="Highlight color">
+        <span class="highlight" [style.background]="format.background">A</span>
+        <input
+          type="color"
+          aria-label="Highlight color"
+          [value]="format.background"
+          (change)="run((chain) => chain.setBackgroundColor(background.value))"
+          #background
+        />
+      </label>
+    </div>
+    <div>
+      <button
+        type="button"
+        title="Bulleted list"
+        aria-label="Bulleted list"
+        [class.on]="format.bulletList"
+        [attr.aria-pressed]="format.bulletList"
+        (click)="run((chain) => chain.toggleBulletList())"
+      >
+        <svg lucideList></svg>
+      </button>
+      <button
+        type="button"
+        title="Numbered list"
+        aria-label="Numbered list"
+        [class.on]="format.orderedList"
+        [attr.aria-pressed]="format.orderedList"
+        (click)="run((chain) => chain.toggleOrderedList())"
+      >
+        <svg lucideListOrdered></svg>
+      </button>
+      <select
+        aria-label="Alignment"
+        [value]="format.align"
+        (change)="run((chain) => chain.setTextAlign(align.value))"
+        #align
+      >
+        <option value="left">Left</option>
+        <option value="center">Center</option>
+        <option value="right">Right</option>
+        <option value="justify">Justify</option>
+      </select>
+      <select
+        aria-label="Line height"
+        [value]="format.lineHeight"
+        (change)="setLineHeight(lineHeight.value)"
+        #lineHeight
+      >
+        <option value="">Line height</option>
+        @for (option of lineHeights; track option) {
+          <option [value]="option">{{ option }}</option>
+        }
+      </select>
+    </div>
+    <div>
+      <button
+        type="button"
+        title="Link"
+        aria-label="Link"
+        [class.on]="format.link"
+        [attr.aria-expanded]="linkOpen()"
+        (click)="linkOpen.set(!linkOpen())"
+      >
+        <svg lucideLink></svg>
+      </button>
+      <button
+        type="button"
+        title="Insert table"
+        aria-label="Insert table"
+        (click)="run((chain) => chain.insertTable({ rows: 3, cols: 3, withHeaderRow: true }))"
+      >
+        <svg lucideTable></svg>
+      </button>
+      <button
+        type="button"
+        title="Insert line"
+        aria-label="Insert line"
+        (click)="run((chain) => chain.setHorizontalRule())"
+      >
+        <svg lucideMinus></svg>
+      </button>
+    </div>
+    @if (format.table) {
+      <div class="words">
+        <button type="button" (click)="run((chain) => chain.addRowAfter())">Add row</button>
+        <button type="button" (click)="run((chain) => chain.addColumnAfter())">Add column</button>
+        <button type="button" (click)="run((chain) => chain.deleteRow())">Delete row</button>
+        <button type="button" (click)="run((chain) => chain.deleteColumn())">Delete column</button>
+        <button type="button" (click)="run((chain) => chain.deleteTable())">Delete table</button>
+      </div>
+    }
+    @if (linkOpen()) {
+      <div class="words link">
+        <input
+          type="url"
+          aria-label="Link address"
+          placeholder="https://example.com"
+          [value]="format.href"
+          (keydown.enter)="$event.preventDefault(); applyLink(address.value)"
+          #address
+        />
+        <button type="button" (click)="applyLink(address.value)">Set link</button>
+        <button type="button" (click)="applyLink('')">Remove link</button>
+      </div>
+    }
+  </div>
+}
+<div class="surface" #surface></div>
